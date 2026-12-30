@@ -1,4 +1,4 @@
-// YiJiu QX 2.0 | standalone interaction
+// YiJiu QX 2.1 | standalone interaction
 (function(){
 const groups=[
  [
@@ -218,7 +218,8 @@ function read(name,r,speed){
 function finish(){
  if(finished)return;
  finished=true;
- const lines=[esc(policy),esc(rows[0]||'出口未知'),esc(rows[1]||'IP 未完成')];
+ const count=rows.filter(Boolean).length;
+ const lines=['<b>'+esc(policy)+'</b> · 已处理 '+count+'/42',esc(rows[0]||'出口未知'),esc(rows[1]||'IP 未完成')];
  let offset=2;
  ['AI','流媒体','日本','HTTP 耗时'].forEach((label,k)=>{
  const buckets={};
@@ -227,11 +228,11 @@ function finish(){
  const key=state.replace(/^🟢 HTTP 2..$/,'🟢 可达');
  (buckets[key]||(buckets[key]=[])).push(pair[0]);
  });
- lines.push('<b>— '+label+' —</b>');
+ lines.push('<b>— '+label+' · '+groups[k+1].length+' —</b>');
  Object.keys(buckets).forEach(key=>lines.push(esc(key)+'　'+esc(buckets[key].join(' · '))));
  });
  lines.push(((Date.now()-start)/1000).toFixed(1)+' 秒 · 仅测公开响应，未验证播放或账号');
- $done({title:'YiJiu · 一键检测 2.0',htmlMessage:'<center>'+lines.join('<br>')+'</center>'});
+ $done({title:'YiJiu 2.1 · 42 项',htmlMessage:'<div style="text-align:center;font-family:-apple-system,sans-serif;font-size:14px;line-height:1.35">'+lines.join('<br>')+'</div>'});
 }
 function fetchOne(url){
  return new Promise((resolve,reject)=>{
