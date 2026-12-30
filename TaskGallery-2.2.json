@@ -1,0 +1,9 @@
+{
+  "name": "YiJiu · 节点概览 2.2",
+  "description": "一键检测 42 项，按类别汇总，仅列出需要留意的服务。",
+  "task": [
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/d75ee40bfe83b949cdf34a709b18ca3ed0dbc37d/Scripts/YiJiu-All.js, tag=YiJiu · 节点概览, img-url=chart.bar.fill.system, enabled=true"
+    }
+  ]
+}
