@@ -1,9 +1,0 @@
-{
-  "name": "YiJiu · 精简版",
-  "description": "一次查询七个常用服务的网页访问状态。",
-  "task": [
-    {
-      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-Lite.js, tag=常用服务查询, img-url=checkmark.seal.system, enabled=true"
-    }
-  ]
-}

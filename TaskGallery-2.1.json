@@ -1,9 +1,0 @@
-{
-  "name": "YiJiu 2.1 · 一键检测",
-  "description": "只添加综合检测。长按节点运行一次，汇总五类结果。",
-  "task": [
-    {
-      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/225fb48b21d3d9a8998291fc1df4daf1d06b3852/Scripts/YiJiu-All.js, tag=YiJiu 2.1 · 42 项, img-url=checkmark.seal.system, enabled=true"
-    }
-  ]
-}

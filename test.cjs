@@ -1,9 +1,34 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert');
-for(const f of fs.readdirSync('Scripts')){
-const src=fs.readFileSync('Scripts/'+f,'utf8');
-for(const conf of ['Remote','Local'])assert(fs.readFileSync(conf+'.conf','utf8').includes(f));
-for(const [statusCode,body,want] of [[200,'ok',''],[403,'','403'],[429,'','限流'],[200,'<title>Just a moment','需验证'],[451,'not available in your country','地区限制'],[0,'','超时']]){
-let calls=0,done=0,wrong=false;
-vm.runInNewContext(src,{$environment:{params:'大阪<A>'},$task:{fetch(q){calls++;if(q.opts.policy!=='大阪<A>')wrong=true;return statusCode?Promise.resolve({statusCode,body}):new Promise(()=>{})}},setTimeout(fn,t){if(!statusCode&&t===4200)queueMicrotask(fn)},$done(r){done++;assert(r.htmlMessage.includes(want)&&r.htmlMessage.includes('&lt;A&gt;'))}});
-setImmediate(()=>{assert(calls&&!wrong);assert.equal(done,1);console.log(f,statusCode,want,'OK')});
-}}
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const src = fs.readFileSync('Scripts/YiJiu-Pro.js', 'utf8');
+const {task} = require('./TaskGallery-Pro.json');
+assert.equal(task.length, 1);
+assert.equal(task[0].config, "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-Pro.js, tag=解锁查询, img-url=checkmark.seal.system, enabled=true");
+for (const [statusCode, body, want] of [
+  [200, 'ok', '未确认'], [403, '', '拒绝访问'], [429, '', '限流'],
+  [200, '<title>Just a moment</title>', '需验证'],
+  [451, 'not available in your country', '地区受限'], [0, '', '超时']
+]) {
+  const params = '测试<A>';
+  const calls = [], output = [], timers = [];
+  vm.runInNewContext(src, {
+    $environment: {params},
+    $task: {fetch(q) {
+      calls.push(q.opts.policy);
+      return statusCode ? Promise.resolve({statusCode, body}) : new Promise(() => {});
+    }},
+    setTimeout(fn, ms) { timers.push({fn, ms}); },
+    $done(r) { output.push(r); }
+  });
+  setImmediate(() => {
+    timers.sort((a,b) => a.ms-b.ms).forEach(t => t.fn());
+    assert.equal(calls.length, 8);
+    assert(calls.every(x => x === params));
+    assert.equal(output.length, 1);
+    const html = output[0].htmlMessage;
+    assert(html.includes(want) && html.includes('&lt;A&gt;'));
+    assert.equal(html.split('<b>').length-1, 8);
+    console.log(want, 'OK');
+  });
+}

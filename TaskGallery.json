@@ -1,9 +1,0 @@
-{
-  "name": "YiJiu · 节点检测",
-  "description": "只添加综合检测。长按节点运行一次，汇总五类结果。",
-  "task": [
-    {
-      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-All.js, tag=YiJiu · 综合检测, img-url=checkmark.seal.system, enabled=true"
-    }
-  ]
-}
