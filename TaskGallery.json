@@ -1,0 +1,24 @@
+{
+  "name": "YiJiu · 节点检测",
+  "description": "长按节点运行，检测公开服务响应和出口信息。",
+  "task": [
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-All.js, tag=YiJiu · 综合检测, img-url=checkmark.seal.system, enabled=true"
+    },
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-AI.js, tag=YiJiu · AI 服务, img-url=checkmark.seal.system, enabled=true"
+    },
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-Media.js, tag=YiJiu · 流媒体, img-url=checkmark.seal.system, enabled=true"
+    },
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-Japan.js, tag=YiJiu · 日本服务, img-url=checkmark.seal.system, enabled=true"
+    },
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-IP.js, tag=YiJiu · 出口信息, img-url=checkmark.seal.system, enabled=true"
+    },
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-Speed.js, tag=YiJiu · 请求耗时, img-url=checkmark.seal.system, enabled=true"
+    }
+  ]
+}
