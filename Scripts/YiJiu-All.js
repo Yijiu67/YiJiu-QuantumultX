@@ -1,53 +1,192 @@
-// YiJiu QX 1.0 | standalone interaction
+// YiJiu QX 2.0 | standalone interaction
 (function(){
-const mode='All', list=[
+const groups=[
+ [
   [
-    "Cloudflare 出口",
-    "https://www.cloudflare.com/cdn-cgi/trace"
+   "Cloudflare 出口",
+   "https://www.cloudflare.com/cdn-cgi/trace"
   ],
   [
-    "ChatGPT",
-    "https://chatgpt.com/"
-  ],
-  [
-    "OpenAI API",
-    "https://api.openai.com/v1/models"
-  ],
-  [
-    "Claude",
-    "https://claude.ai/"
-  ],
-  [
-    "Gemini",
-    "https://gemini.google.com/"
-  ],
-  [
-    "Netflix 片页",
-    "https://www.netflix.com/title/80018499"
-  ],
-  [
-    "YouTube Premium",
-    "https://www.youtube.com/premium"
-  ],
-  [
-    "Disney+",
-    "https://www.disneyplus.com/"
-  ],
-  [
-    "ABEMA",
-    "https://abema.tv/"
-  ],
-  [
-    "TVer",
-    "https://tver.jp/"
+   "IP 信息",
+   "https://ipapi.co/json/"
   ]
+ ],
+ [
+  [
+   "ChatGPT",
+   "https://chatgpt.com/"
+  ],
+  [
+   "OpenAI API",
+   "https://api.openai.com/v1/models"
+  ],
+  [
+   "Claude",
+   "https://claude.ai/"
+  ],
+  [
+   "Gemini",
+   "https://gemini.google.com/"
+  ],
+  [
+   "AI Studio",
+   "https://aistudio.google.com/"
+  ],
+  [
+   "NotebookLM",
+   "https://notebooklm.google.com/"
+  ],
+  [
+   "Copilot",
+   "https://copilot.microsoft.com/"
+  ],
+  [
+   "Grok",
+   "https://grok.com/"
+  ],
+  [
+   "Perplexity",
+   "https://www.perplexity.ai/"
+  ],
+  [
+   "GitHub Copilot",
+   "https://github.com/features/copilot"
+  ],
+  [
+   "Sora",
+   "https://sora.com/"
+  ],
+  [
+   "Google Labs",
+   "https://labs.google/"
+  ]
+ ],
+ [
+  [
+   "Netflix 片页",
+   "https://www.netflix.com/title/80018499"
+  ],
+  [
+   "YouTube Premium",
+   "https://www.youtube.com/premium"
+  ],
+  [
+   "Disney+",
+   "https://www.disneyplus.com/"
+  ],
+  [
+   "Spotify",
+   "https://open.spotify.com/"
+  ],
+  [
+   "TikTok",
+   "https://www.tiktok.com/"
+  ],
+  [
+   "Prime Video",
+   "https://www.primevideo.com/"
+  ],
+  [
+   "Apple TV+",
+   "https://tv.apple.com/"
+  ],
+  [
+   "HBO Max",
+   "https://www.hbomax.com/"
+  ],
+  [
+   "Hulu",
+   "https://www.hulu.com/"
+  ],
+  [
+   "Twitch",
+   "https://www.twitch.tv/"
+  ],
+  [
+   "Crunchyroll",
+   "https://www.crunchyroll.com/"
+  ],
+  [
+   "DAZN",
+   "https://www.dazn.com/"
+  ],
+  [
+   "Discovery+",
+   "https://www.discoveryplus.com/"
+  ],
+  [
+   "Paramount+",
+   "https://www.paramountplus.com/"
+  ]
+ ],
+ [
+  [
+   "ABEMA",
+   "https://abema.tv/"
+  ],
+  [
+   "TVer",
+   "https://tver.jp/"
+  ],
+  [
+   "U-NEXT",
+   "https://video.unext.jp/"
+  ],
+  [
+   "DMM",
+   "https://www.dmm.com/"
+  ],
+  [
+   "Niconico",
+   "https://www.nicovideo.jp/"
+  ],
+  [
+   "Rakuten TV",
+   "https://tv.rakuten.co.jp/"
+  ],
+  [
+   "NHK ONE",
+   "https://www.web.nhk/"
+  ],
+  [
+   "Yahoo Japan",
+   "https://www.yahoo.co.jp/"
+  ],
+  [
+   "LINE MUSIC",
+   "https://music.line.me/"
+  ]
+ ],
+ [
+  [
+   "Google",
+   "https://www.google.com/generate_204"
+  ],
+  [
+   "Cloudflare",
+   "https://www.cloudflare.com/cdn-cgi/trace"
+  ],
+  [
+   "ChatGPT",
+   "https://chatgpt.com/robots.txt"
+  ],
+  [
+   "GitHub",
+   "https://github.com/robots.txt"
+  ],
+  [
+   "YouTube",
+   "https://www.youtube.com/generate_204"
+  ]
+ ]
 ];
+const list=[].concat.apply([],groups);
 const policy=$environment.params;
 if(typeof policy!=='string'||!policy.trim())return $done({title:'YiJiu',message:'请开启 QX 后从节点交互菜单运行'});
-const start=Date.now(), rows=[], speed=mode==='Speed';
+const start=Date.now(), rows=[];
 let next=0,finished=false;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function read(name,r){
+function read(name,r,speed){
  const c=Number(r.statusCode),b=String(r.body||'');
  if(c===429)return '🟠 限流';
  if(/cf-chl-|<title>Just a moment|challenge-platform\/h\/b\/orchestrate|<title>Attention Required/i.test(b))return '🟠 需验证';
@@ -79,33 +218,49 @@ function read(name,r){
 function finish(){
  if(finished)return;
  finished=true;
- const lines=list.map((a,i)=>'<b>'+esc(a[0])+'</b>　'+esc(rows[i]||'⚪ 未完成'));
- $done({title:'YiJiu · '+'综合检测',htmlMessage:'<center>'+esc(policy)+'<br>────────────<br>'+lines.join('<br>')+'<br>────────────<br>'+((Date.now()-start)/1000).toFixed(1)+' 秒 · '+(speed?'HTTP 耗时，含连接及响应':'仅检测公开响应，未验证账号或播放')+'</center>'});
+ const lines=[esc(policy),esc(rows[0]||'出口未知'),esc(rows[1]||'IP 未完成')];
+ let offset=2;
+ ['AI','流媒体','日本','HTTP 耗时'].forEach((label,k)=>{
+ const buckets={};
+ groups[k+1].forEach(pair=>{
+ const state=rows[offset++]||'⚪ 未完成';
+ const key=state.replace(/^🟢 HTTP 2..$/,'🟢 可达');
+ (buckets[key]||(buckets[key]=[])).push(pair[0]);
+ });
+ lines.push('<b>— '+label+' —</b>');
+ Object.keys(buckets).forEach(key=>lines.push(esc(key)+'　'+esc(buckets[key].join(' · '))));
+ });
+ lines.push(((Date.now()-start)/1000).toFixed(1)+' 秒 · 仅测公开响应，未验证播放或账号');
+ $done({title:'YiJiu · 一键检测 2.0',htmlMessage:'<center>'+lines.join('<br>')+'</center>'});
 }
 function fetchOne(url){
  return new Promise((resolve,reject)=>{
- setTimeout(()=>reject(new Error('timeout')),4200);
+ setTimeout(()=>reject(new Error('timeout')),3200);
  $task.fetch({url,method:'GET',opts:{policy:policy},headers:{'Cache-Control':'no-cache'}}).then(resolve,reject);
  });
 }
 async function worker(){
  while(!finished&&next<list.length){
- const i=next++, pair=list[i];
- for(let n=0;n<2&&!finished;n++){
+ const i=order[next++], pair=list[i], speed=i>=list.length-groups[4].length;
+ {
  const t=Date.now();
  try{
  const r=await fetchOne(pair[1]);
  const ms=Date.now()-t;
- if(r.statusCode>=500&&!n&&Date.now()-start<7000)continue;
- try{rows[i]=read(pair[0],r)+(speed?' · '+ms+' ms':'')+(n?' ↻':'')}catch(e){rows[i]='⚪ 解析失败'}
- break;
+
+ try{rows[i]=read(pair[0],r,speed)+(speed?' · '+ms+' ms':'')}catch(e){rows[i]='⚪ 解析失败'}
  }catch(e){
  rows[i]=/timeout|timed out/i.test(String(e)+' '+(e&&e.error))?'⚪ 超时':'⚪ 请求失败';
- if(Date.now()-start>=7000)break;
+
  }
  }
  }
 }
-setTimeout(finish,12500);
-Promise.all([worker(),worker(),worker(),worker()]).then(finish,finish);
+const order=[];
+for(let j=0;j<Math.max(...groups.map(g=>g.length));j++){
+ let base=0;
+ groups.forEach(group=>{if(j<group.length)order.push(base+j);base+=group.length});
+}
+setTimeout(finish,14500);
+Promise.all(order.slice(0,6).map(()=>worker())).then(finish,finish);
 })();
