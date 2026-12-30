@@ -1,0 +1,9 @@
+{
+  "name": "YiJiu Pro",
+  "description": "长按节点，一键查询八项常用服务。",
+  "task": [
+    {
+      "config": "event-interaction https://raw.githubusercontent.com/Yijiu67/YiJiu-QuantumultX/main/Scripts/YiJiu-Pro.js, tag=解锁查询, img-url=checkmark.seal.system, enabled=true"
+    }
+  ]
+}
