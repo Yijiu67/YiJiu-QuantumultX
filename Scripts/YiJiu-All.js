@@ -1,4 +1,4 @@
-// YiJiu QX 2.1 | standalone interaction
+// YiJiu QX 2.2 | standalone interaction
 (function(){
 const groups=[
  [
@@ -218,21 +218,49 @@ function read(name,r,speed){
 function finish(){
  if(finished)return;
  finished=true;
- const count=rows.filter(Boolean).length;
- const lines=['<b>'+esc(policy)+'</b> · 已处理 '+count+'/42',esc(rows[0]||'出口未知'),esc(rows[1]||'IP 未完成')];
- let offset=2;
- ['AI','流媒体','日本','HTTP 耗时'].forEach((label,k)=>{
- const buckets={};
- groups[k+1].forEach(pair=>{
- const state=rows[offset++]||'⚪ 未完成';
- const key=state.replace(/^🟢 HTTP 2..$/,'🟢 可达');
- (buckets[key]||(buckets[key]=[])).push(pair[0]);
+ const lines=[],issues=new Map(),times=[],stats=[];
+ const clean=s=>s.replace(/^(🟢|⚪|🟠|🟡|🔴|📍) /,'').replace('接口可达 · 需密钥','需密钥').replace('检出地区限制提示','地区限制');
+ const sub=s=>'<span style="font-size:12px;color:#808692">'+esc(s)+'</span>';
+ const section=s=>'<br><b>'+esc(s)+'</b>';
+ const val=i=>rows[i]||'未完成';
+ const addr=clean(val(1)).split(' · ');
+ lines.push('<b>'+esc(policy)+'</b>　'+esc(clean(val(0))));
+ lines.push(sub(addr.slice(0,4).join(' · ')));
+ let i=2;
+ groups.slice(1).forEach((group,g)=>{
+ let ok=0;
+ group.forEach(([name])=>{
+ const r=val(i++);
+ if(r.startsWith('🟢')){
+ ok++;
+ if(g===3){const m=r.match(/(\d+) ms$/);if(m)times.push(+m[1]);}
+ }else{
+ const reason=clean(r);
+ if(!issues.has(reason))issues.set(reason,[]);
+ issues.get(reason).push((g===3?'测速 ':'')+name.replace('Netflix 片页','Netflix'));
+ }
  });
- lines.push('<b>— '+label+' · '+groups[k+1].length+' —</b>');
- Object.keys(buckets).forEach(key=>lines.push(esc(key)+'　'+esc(buckets[key].join(' · '))));
+ if(g<3)stats.push(['AI','流媒体','日本'][g]+' '+ok+'/'+group.length);
  });
- lines.push(((Date.now()-start)/1000).toFixed(1)+' 秒 · 仅测公开响应，未验证播放或账号');
- $done({title:'YiJiu 2.1 · 42 项',htmlMessage:'<div style="text-align:center;font-family:-apple-system,sans-serif;font-size:14px;line-height:1.35">'+lines.join('<br>')+'</div>'});
+ lines.push(section('页面可达'),stats.join('　'));
+ times.sort((a,b)=>a-b);
+ const mid=Math.floor(times.length/2);
+ const median=times.length?Math.round((times[mid]+times[times.length-1-mid])/2)+' ms':'暂无';
+ lines.push('HTTP 中位耗时　<b>'+median+'</b> '+sub(times.length+'/5'));
+ if(issues.size){
+ lines.push(section('需要留意'));
+ issues.forEach((names,reason)=>{
+ let part='';
+ names.forEach(n=>{
+ if(part&&part.length+n.length>19){lines.push('<b>'+esc(reason)+'</b>　'+esc(part));part='';}
+ part+=(part?' · ':'')+n;
+ });
+ lines.push('<b>'+esc(reason)+'</b>　'+esc(part));
+ });
+ }else lines.push('<br>服务与测速请求均可达');
+ lines.push('<br>'+sub('已处理 '+rows.filter(Boolean).length+'/42  ·  '+((Date.now()-start)/1000).toFixed(1)+' 秒  ·  v2.2'));
+ lines.push(sub('仅测公开响应，未验证登录或播放'));
+ $done({title:'YiJiu · 节点概览',htmlMessage:'<div style="text-align:left;font-family:-apple-system,sans-serif;font-size:14px;line-height:1.4">'+lines.join('<br>')+'</div>'});
 }
 function fetchOne(url){
  return new Promise((resolve,reject)=>{
